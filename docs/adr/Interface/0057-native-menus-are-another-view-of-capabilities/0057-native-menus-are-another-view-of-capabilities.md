@@ -214,6 +214,7 @@ the probe (the handoff of item 4 in
 - [ADR 0059: the tray and the notifications are capabilities out of the window](../0059-tray-and-notifications-are-capabilities-out-of-the-window/0059-tray-and-notifications-are-capabilities-out-of-the-window.md)
 - [ADR 0063: a link is not a person](../0063-a-link-is-not-a-person/0063-a-link-is-not-a-person.md)
 - [what the autonomous cycle taught: a native menu is another view of the app's capabilities](learned-native-menus-are-another-view-of-capabilities.md)
+- [task-107: T moves the palette, S the style](../../../Tasks/task-107-t-the-palette-and-s-the-style/task-107-t-the-palette-and-s-the-style.md)
 - [task-76: platform integration](../../../Tasks/task-76-platform-integration/task-76-platform-integration.md)
 - [task-76, closing: what went in and what remains](../../../Tasks/task-76-platform-integration/closing.md)
 - [task-76, item 4: native menus](../../../Tasks/task-76-platform-integration/item-4-native-menus.md)

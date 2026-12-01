@@ -139,6 +139,7 @@ como job.
 - [ADR 0034: headless render shares the frame path](../../adr/Rendering/0034-headless-render-shares-the-frame-path/0034-headless-render-shares-the-frame-path.md)
 - [ADR 0045: regression by meaning before pixels](../../adr/Workflows/0045-regression-by-meaning-before-pixels/0045-regression-by-meaning-before-pixels.md)
 - [ADR 0064: what identical means](../../adr/Workflows/0064-what-identical-means/0064-what-identical-means.md)
+- [task-107: T moves the palette, S the style](../task-107-t-the-palette-and-s-the-style/task-107-t-the-palette-and-s-the-style.md)
 - [task-18: android build & device test](../task-18-android-device-test/task-18-android-device-test.md)
 - [task-19: ios simulator test](../task-19-ios-simulator-test/task-19-ios-simulator-test.md)
 - [task-20: WASM visual validation](../task-20-wasm-visual-validation/task-20-wasm-visual-validation.md)

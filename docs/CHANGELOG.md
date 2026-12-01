@@ -70,6 +70,18 @@ the whole earlier history no longer exists.
 
 The texts on gamma, on apps bypassing the engine and on the HOFF tokens, and the first technical plan, were deleted from the tree at some point and recovered from git history. Their recovered versions are historical sources; the exact paths and revisions are in their `source` field.
 
+## 2026-12-01
+
+- T moves the palette and S the style
+  ([task-107](Tasks/task-107-t-the-palette-and-s-the-style/task-107-t-the-palette-and-s-the-style.md)):
+  the gallery's T used to change the colors and the design language
+  together. Now T walks the 14 palettes and keeps the style, S walks the
+  three styles (`core`, `hoff`, `plev`) and keeps the palette, and the
+  two compose. The shell projects `shell.style` beside `shell.theme`,
+  and the native menu, the tray, the command palette and an agent ask
+  the same capability. `--theme <name>` keeps the look of every old
+  name, and the `core` and `hoff` baselines are unchanged.
+
 ## 2026-11-25
 
 - the dev mode reads as a tool

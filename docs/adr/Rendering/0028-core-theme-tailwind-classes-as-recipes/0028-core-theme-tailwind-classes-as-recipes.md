@@ -93,5 +93,6 @@ widget, so that list had to become tokens.
 
 - [core buttons session: what worked and what bit us](core-buttons.md)
 - [task-104: the 35 empty or borrowed gallery tabs become kit components](../../../Tasks/task-104-gallery-components-from-the-kit/task-104-gallery-components-from-the-kit.md)
+- [task-107: T moves the palette, S the style](../../../Tasks/task-107-t-the-palette-and-s-the-style/task-107-t-the-palette-and-s-the-style.md)
 - [task-54: core theme, buttons poc](../../../Tasks/task-54-core-theme-buttons-poc/task-54-core-theme-buttons-poc.md)
 <!-- /related -->

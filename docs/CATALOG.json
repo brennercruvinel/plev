@@ -65,6 +65,11 @@
     },
     {
      "level": 2,
+     "title": "2026-12-01",
+     "anchor": "2026-12-01"
+    },
+    {
+     "level": 2,
      "title": "2026-11-25",
      "anchor": "2026-11-25"
     },
@@ -9922,6 +9927,63 @@
      "level": 2,
      "title": "Closed in the task",
      "anchor": "closed-in-the-task"
+    },
+    {
+     "level": 2,
+     "title": "Related",
+     "anchor": "related"
+    }
+   ]
+  },
+  {
+   "path": "docs/Tasks/task-107-t-the-palette-and-s-the-style/task-107-t-the-palette-and-s-the-style.md",
+   "id": "task-107",
+   "title": "task-107: T moves the palette, S the style",
+   "project": "plev",
+   "type": "task",
+   "status": "in-progress",
+   "date": "2026-12-01",
+   "date_basis": "editorial",
+   "recorded": "2026-12-01",
+   "topics": [
+    "interface",
+    "accessibility"
+   ],
+   "relations": [
+    "task-76",
+    "task-77",
+    "adr-0028",
+    "adr-0057"
+   ],
+   "source": "https://github.com/brennercruvinel/plev/issues/211",
+   "source_revision": "7a7cae5a",
+   "revised": "2026-12-01",
+   "review": "pending",
+   "headings": [
+    {
+     "level": 1,
+     "title": "task-107: T moves the palette, S the style",
+     "anchor": "task-107-t-moves-the-palette-s-the-style"
+    },
+    {
+     "level": 2,
+     "title": "The two axes",
+     "anchor": "the-two-axes"
+    },
+    {
+     "level": 2,
+     "title": "Where it is asked",
+     "anchor": "where-it-is-asked"
+    },
+    {
+     "level": 2,
+     "title": "Validation",
+     "anchor": "validation"
+    },
+    {
+     "level": 2,
+     "title": "Open",
+     "anchor": "open"
     },
     {
      "level": 2,
