@@ -1,7 +1,8 @@
 //! The gallery's shell as a capability (task-76 item 4). What the shell
-//! did on a key alone (T cycles the theme, the digits pick a page, D puts
-//! the page in a window of its own, cmd-shift-s saves the recording) is
-//! projected, `shell` (a region) with `shell.page` and `shell.theme`
+//! did on a key alone (T cycles the palette, S the style, the digits pick
+//! a page, D puts the page in a window of its own, cmd-shift-s saves the
+//! recording) is projected, `shell` (a region) with `shell.page`,
+//! `shell.theme` (the palette) and `shell.style` (the design language)
 //! (selects: `selected`, `select` with the name as text, any actor),
 //! `shell.detach` (a toggle: `on`, `toggle`; a person only, as the Files
 //! page's `open_file`), `shell.show` (a button: `activate`, brings the
@@ -47,7 +48,7 @@ use accord::{
 use engine::runtime::platform::menu::Clicked;
 use engine::runtime::platform::notify::Notification;
 
-use super::super::foundations::theme::{self, THEMES};
+use super::super::foundations::theme::{self, STYLES, THEMES};
 use super::super::{PAGES, ShowcaseView, pages};
 use super::detached;
 
@@ -99,6 +100,7 @@ impl Default for Shell {
 struct Asks {
     page: Option<usize>,
     theme: Option<String>,
+    style: Option<String>,
     detach: bool,
     save: bool,
     show: bool,
@@ -110,6 +112,7 @@ struct Ids {
     shell: SemId,
     page: SemId,
     theme: SemId,
+    style: SemId,
     detach: SemId,
     show: SemId,
     print: SemId,
@@ -123,6 +126,7 @@ impl Ids {
         Ok(Ids {
             page: shell.child("page")?,
             theme: shell.child("theme")?,
+            style: shell.child("style")?,
             detach: shell.child("detach")?,
             show: shell.child("show")?,
             print: shell.child("print")?,
@@ -137,6 +141,7 @@ impl Ids {
             &self.shell,
             &self.page,
             &self.theme,
+            &self.style,
             &self.detach,
             &self.show,
             &self.print,
@@ -150,6 +155,7 @@ impl Ids {
         match target {
             ShellTarget::Page => &self.page,
             ShellTarget::Theme => &self.theme,
+            ShellTarget::Style => &self.style,
             ShellTarget::Detach => &self.detach,
             ShellTarget::Print => &self.print,
             ShellTarget::Save => &self.save,
@@ -159,13 +165,15 @@ impl Ids {
 
 /// The shell's capabilities a key or a control of the view asks for,
 /// named without the ids (the view's own name for them; outside the view
-/// they are their ids: `shell.page`, `shell.theme`, `shell.detach`,
-/// `shell.print`, `shell.save_session`). `shell.show` is asked from
-/// outside the window alone (the tray, a notification), by `Clicked`.
+/// they are their ids: `shell.page`, `shell.theme`, `shell.style`,
+/// `shell.detach`, `shell.print`, `shell.save_session`). `shell.show` is
+/// asked from outside the window alone (the tray, a notification), by
+/// `Clicked`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ShellTarget {
     Page,
     Theme,
+    Style,
     Detach,
     Print,
     Save,
@@ -202,6 +210,7 @@ impl Shell {
 #[derive(Clone, Copy)]
 struct View<'a> {
     theme_name: &'a str,
+    style_name: &'a str,
     page: usize,
     detached: bool,
     /// The sidebar the dock places (`sidebar.rs`).
@@ -247,6 +256,14 @@ fn project(shell: &Shell, view: View<'_>, b: &mut SnapshotBuilder) {
     node.action("select")
         .param(TEXT)
         .reads(format!("{}:selected", ids.theme));
+    let mut node = b.node(&ids.style, Role::Select, "style");
+    node.parent(&ids.shell)
+        .state("selected", view.style_name)
+        .constraints(options(STYLES.iter().copied()))
+        .focusable(false);
+    node.action("select")
+        .param(TEXT)
+        .reads(format!("{}:selected", ids.style));
     let mut node = b.node(&ids.detach, Role::Toggle, "page in a window of its own");
     node.parent(&ids.shell)
         .state("on", view.detached)
@@ -323,6 +340,18 @@ impl Operable for ShellOp<'_> {
                     .result
                     .insert("theme".to_owned(), Value::Text(name.clone()));
             }
+            ("select", target) if *target == ids.style => {
+                let Some(Value::Text(name)) = &req.param else {
+                    return Execution::Failed("select takes a style name".to_owned());
+                };
+                if !STYLES.contains(&name.as_str()) {
+                    return Execution::Failed(format!("no style {name}"));
+                }
+                asks.style = Some(name.clone());
+                outcome
+                    .result
+                    .insert("style".to_owned(), Value::Text(name.clone()));
+            }
             ("toggle", target) if *target == ids.detach => {
                 asks.detach = true;
                 // what was asked; the shell opens or closes the window
@@ -357,6 +386,7 @@ impl ShowcaseView {
     fn shell_view(&self) -> View<'_> {
         View {
             theme_name: &self.theme_name,
+            style_name: &self.style_name,
             page: self.page,
             detached: self.panes.detached.is_some(),
             bar: self.bar(),
@@ -402,6 +432,7 @@ impl ShowcaseView {
         });
         let view = View {
             theme_name: &self.theme_name,
+            style_name: &self.style_name,
             page: self.page,
             detached: self.panes.detached.is_some(),
             bar,
@@ -416,8 +447,8 @@ impl ShowcaseView {
 
     /// A request aimed at the shell, from any actor (a key, a menu item,
     /// a screen reader, an agent), through the gallery's one dispatcher:
-    /// the receipt as it stands, with a page or a theme it asked for
-    /// applied.
+    /// the receipt as it stands, with a page, a palette or a style it
+    /// asked for applied.
     pub(in crate::views) fn act_shell(&mut self, req: Request) -> Option<Receipt> {
         let id = self.shell_dispatch(req);
         if let Some(index) = self.panes.shell.asks.page.take() {
@@ -427,7 +458,10 @@ impl ShowcaseView {
             self.apply_sidebar(ask);
         }
         if let Some(name) = self.panes.shell.asks.theme.take() {
-            self.set_theme(&name);
+            self.set_palette(&name);
+        }
+        if let Some(name) = self.panes.shell.asks.style.take() {
+            self.set_style(&name);
         }
         // a print started: the scene is built now, the job runs beside
         // the loop, and the request waits for it (`print.rs`)

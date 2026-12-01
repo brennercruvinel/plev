@@ -58,6 +58,7 @@ fn the_shell_projects_its_capabilities_and_who_may_ask() {
             "shell",
             "shell.page",
             "shell.theme",
+            "shell.style",
             "shell.detach",
             "shell.show",
             "shell.print",
@@ -370,9 +371,9 @@ fn the_gallery_carries_the_shell_and_the_page_and_the_page_projection_stays_alon
         "the page's projection is the page's"
     );
     let gallery = view.gallery_semantics().unwrap();
-    // the shell's six and the sidebar's landmark, pin and Search
+    // the shell's seven and the sidebar's landmark, pin and Search
     // (peeking)
-    assert_eq!(gallery.len(), page.len() + 9);
+    assert_eq!(gallery.len(), page.len() + 10);
     for (id, node) in page.nodes() {
         assert_eq!(
             gallery.get(id),
@@ -396,6 +397,7 @@ fn the_gallery_carries_the_shell_and_the_page_and_the_page_projection_stays_alon
             "shell",
             "shell.page",
             "shell.theme",
+            "shell.style",
             "shell.detach",
             "shell.show",
             "shell.print",

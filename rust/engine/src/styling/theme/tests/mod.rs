@@ -460,6 +460,67 @@ mod tests {
     }
 
     #[test]
+    fn recolor_keeps_the_style_and_takes_the_palette() {
+        let hoff = Theme::hoff();
+        let cat = Theme::named("catppuccin").unwrap();
+        let recolored = hoff.recolor("catppuccin").expect("a palette");
+        // the palette is the named one's, glass and buttons included
+        assert_eq!(recolored.colors.bg, cat.colors.bg);
+        assert_eq!(recolored.colors.accent, cat.colors.accent);
+        assert_eq!(recolored.glass.surface, cat.glass.surface);
+        // the style is the one that wore it
+        assert_eq!(recolored.radius.xl, hoff.radius.xl);
+        assert_eq!(recolored.shape.dropdown, hoff.shape.dropdown);
+        assert_eq!(recolored.typography.body, hoff.typography.body);
+        assert_eq!(recolored.spacing.md, hoff.spacing.md);
+        assert_eq!(recolored.control.heights, hoff.control.heights);
+        assert_eq!(recolored.motion.mass, hoff.motion.mass);
+        // and a style that wears its own palette has that palette's colors
+        let own = hoff.recolor("hoff").expect("its own palette");
+        assert_eq!(own.colors.bg, hoff.colors.bg);
+        assert_eq!(own.glass.edge, hoff.glass.edge);
+    }
+
+    #[test]
+    fn a_flat_palette_over_the_dark_base_is_the_named_theme() {
+        for name in [
+            "catppuccin",
+            "dracula",
+            "tokyo-night",
+            "rose-pine",
+            "nord",
+            "gruvbox",
+            "github-dark",
+            "one-dark",
+            "kanagawa",
+            "moonlight",
+        ] {
+            let named = Theme::named(name).unwrap();
+            let recolored = Theme::dark().recolor(name).unwrap();
+            assert_eq!(named.colors.bg, recolored.colors.bg, "{name}");
+            assert_eq!(named.colors.text, recolored.colors.text, "{name}");
+            assert_eq!(named.typography.body, recolored.typography.body, "{name}");
+            assert_eq!(named.radius.lg, recolored.radius.lg, "{name}");
+        }
+    }
+
+    #[test]
+    fn named_knows_the_styles_and_their_palettes() {
+        for name in [
+            "dark",
+            "light",
+            "plev",
+            "hoff",
+            "hoff-light",
+            "core",
+            "catppuccin",
+        ] {
+            assert!(Theme::named(name).is_some(), "{name}");
+        }
+        assert!(Theme::named("no-such-theme").is_none());
+    }
+
+    #[test]
     fn non_hoff_themes_carry_derived_glass_tokens() {
         for name in ["dark", "light", "dracula", "nord"] {
             let t = Theme::named(name)

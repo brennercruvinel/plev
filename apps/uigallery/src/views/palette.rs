@@ -39,6 +39,8 @@ pub(super) enum Cmd {
     Page(usize),
     /// The theme of this name.
     Theme(&'static str),
+    /// The style of this name.
+    Style(&'static str),
     /// The sidebar's pin flips.
     Pin,
 }
@@ -62,9 +64,17 @@ pub(super) const THEMES: [(&str, &str); 14] = [
     ("moonlight", "Moonlight theme"),
 ];
 
+/// The styles as the palette names them, in the order the shell offers
+/// them (`foundations::theme::STYLES`, a test holds them equal).
+pub(super) const STYLES: [(&str, &str); 3] = [
+    ("core", "Core style"),
+    ("hoff", "Hoff style"),
+    ("plev", "Plev style"),
+];
+
 /// The palette's commands, in the order the list holds them, and what
-/// each does: the tabs by group, the themes, the pin (`pinned` names it
-/// "Unpin").
+/// each does: the tabs by group, the themes, the styles, the pin
+/// (`pinned` names it "Unpin").
 pub(super) fn commands(pinned: bool) -> (Command, Vec<Cmd>) {
     let mut command = Command::new("Search tabs and actions...");
     let mut cmds = Vec::new();
@@ -81,6 +91,11 @@ pub(super) fn commands(pinned: bool) -> (Command, Vec<Cmd>) {
     let themes = THEMES.iter().map(|(_, label)| (*label, Some("sun"), None));
     command = command.group("Themes", themes);
     cmds.extend(THEMES.iter().map(|(name, _)| Cmd::Theme(name)));
+    let styles = STYLES
+        .iter()
+        .map(|(_, label)| (*label, Some("layers"), None));
+    command = command.group("Styles", styles);
+    cmds.extend(STYLES.iter().map(|(name, _)| Cmd::Style(name)));
     let pin = if pinned {
         ("Unpin the sidebar", Some("panel-left-close"), None)
     } else {
@@ -327,6 +342,12 @@ impl ShowcaseView {
             }
             Cmd::Theme(name) => {
                 let Some(id) = self.panes.shell.id(ShellTarget::Theme) else {
+                    return false;
+                };
+                self.shell_as(actor, &id, "select", Some(Value::Text(name.into())))
+            }
+            Cmd::Style(name) => {
+                let Some(id) = self.panes.shell.id(ShellTarget::Style) else {
                     return false;
                 };
                 self.shell_as(actor, &id, "select", Some(Value::Text(name.into())))

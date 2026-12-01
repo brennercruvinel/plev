@@ -4,7 +4,7 @@
 
 use accord::{Actor, Request, SemId, Snapshot, Stage, Value};
 
-use super::{Cmd, THEMES, commands};
+use super::{Cmd, STYLES, THEMES, commands};
 use crate::views::foundations::theme;
 use crate::views::{EditKey, PAGES, ShowcaseView};
 
@@ -74,10 +74,16 @@ fn the_themes_are_the_theme_pages() {
 }
 
 #[test]
+fn the_styles_are_the_shell_styles() {
+    let names: Vec<&str> = STYLES.iter().map(|(n, _)| *n).collect();
+    assert_eq!(names, theme::STYLES);
+}
+
+#[test]
 fn it_lists_every_tab_grouped_as_the_sidebar_then_the_themes_and_the_pin() {
     let (command, cmds) = commands(false);
     assert_eq!(command.items().len(), cmds.len());
-    assert_eq!(cmds.len(), PAGES.len() + THEMES.len() + 1);
+    assert_eq!(cmds.len(), PAGES.len() + THEMES.len() + STYLES.len() + 1);
     let mut pages: Vec<usize> = cmds
         .iter()
         .filter_map(|c| match c {

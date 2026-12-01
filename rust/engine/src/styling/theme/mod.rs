@@ -107,6 +107,14 @@ impl Default for Theme {
     }
 }
 
+/// What a theme name names of the colors: the palette itself and the glass
+/// written beside it (the design languages) or derived from it (a flat
+/// palette). Everything else a theme carries is its style.
+struct Palette {
+    colors: ColorTokens,
+    glass: GlassTokens,
+}
+
 impl Theme {
     /// Dark theme matching the pre-HOFF showcase palette.
     pub fn dark() -> Self {
@@ -231,7 +239,56 @@ impl Theme {
     }
 
     /// Named palette lookup.
+    ///
+    /// `dark`, `light`, `hoff`, `hoff-light`, `core` and `plev` are design
+    /// languages, each with the palette it was drawn in; the rest are
+    /// palettes [`recolor`](Self::recolor) lays over a style.
     pub fn named(name: &str) -> Option<Self> {
+        match name {
+            "dark" | "plev" => Some(Self::dark()),
+            "light" => Some(Self::light()),
+            "hoff" => Some(Self::hoff()),
+            "hoff-light" => Some(Self::hoff_light()),
+            "core" => Some(Self::hoff_core()),
+            _ => Self::dark().recolor(name),
+        }
+    }
+
+    /// This design language wearing another palette: shape, type, spacing,
+    /// motion and layout stay; every color, the glass, the buttons and the
+    /// fronts derived from them come from `name`. `None` for a name no
+    /// palette has.
+    ///
+    /// A style's own palette is not a no-op on the buttons: the `core`
+    /// kit writes its own, so a caller that wants the style as it was
+    /// drawn keeps its theme (`Theme::named`) rather than recoloring it.
+    pub fn recolor(&self, name: &str) -> Option<Self> {
+        let palette = Self::palette(name)?;
+        let mut theme = Self {
+            glass: palette.glass,
+            button: Box::new(ButtonTokens::derive(&palette.colors)),
+            colors: palette.colors,
+            ..self.clone()
+        };
+        theme.derive_front_slots();
+        Some(theme)
+    }
+
+    /// The colors, and the glass that goes with them, that a theme name
+    /// names: the design languages' own, a flat palette's derived.
+    fn palette(name: &str) -> Option<Palette> {
+        let lit = |theme: Theme| Palette {
+            colors: theme.colors,
+            glass: theme.glass,
+        };
+        match name {
+            "dark" | "plev" => return Some(lit(Self::dark())),
+            "light" => return Some(lit(Self::light())),
+            "hoff" => return Some(lit(Self::hoff())),
+            "hoff-light" => return Some(lit(Self::hoff_light())),
+            "core" => return Some(lit(Self::hoff_core())),
+            _ => {}
+        }
         let base = || ColorTokens {
             success: Color::rgb(0.20, 0.80, 0.45),
             danger: Color::rgb(1.0, 0.30, 0.25),
@@ -240,10 +297,6 @@ impl Theme {
             ..Self::dark().colors
         };
         let colors = match name {
-            "hoff" => return Some(Self::hoff()),
-            "hoff-light" => return Some(Self::hoff_light()),
-            "core" => return Some(Self::hoff_core()),
-            "plev" => return Some(Self::dark()),
             "catppuccin" => ColorTokens {
                 bg: Color::hex(0x11111b),
                 surface: Color::hex(0x181825),
@@ -386,14 +439,10 @@ impl Theme {
             },
             _ => return None,
         };
-        let mut theme = Self {
+        Some(Palette {
             glass: GlassTokens::derive(&colors),
-            button: Box::new(ButtonTokens::derive(&colors)),
             colors,
-            ..Self::dark()
-        };
-        theme.derive_front_slots();
-        Some(theme)
+        })
     }
 
     /// The root colors held to `bar` (`legibility::settle`): each color of

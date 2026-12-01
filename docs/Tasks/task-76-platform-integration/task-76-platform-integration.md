@@ -161,6 +161,7 @@ um grupo por item, `task-76:` no início.
 - [what the autonomous cycle taught: a covered window does not draw, and wakes with a new frame](../../adr/Rendering/0060-a-covered-window-does-not-draw-and-wakes-new/learned-a-covered-window-does-not-draw-and-wakes-new.md)
 - [what the autonomous cycle taught: printing is the frame on paper](../../adr/Rendering/0061-printing-is-the-frame-on-paper/learned-printing-is-the-frame-on-paper.md)
 - [what the autonomous cycle taught: capture is a job the person turns on](../../adr/Interface/0062-capture-is-a-job-the-person-turns-on/learned-capture-is-a-job-the-person-turns-on.md)
+- [task-107: T moves the palette, S the style](../task-107-t-the-palette-and-s-the-style/task-107-t-the-palette-and-s-the-style.md)
 - [task-58: action with precondition, dispatch and receipts](../task-58-actions-preconditions-receipts/task-58-actions-preconditions-receipts.md)
 - [task-60: accessibility as a projection of the contract](../task-60-accessibility-projection/task-60-accessibility-projection.md)
 - [task-66: headless as a first-class citizen](../task-66-headless-first-class/task-66-headless-first-class.md)
