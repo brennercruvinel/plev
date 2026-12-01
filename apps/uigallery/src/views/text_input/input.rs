@@ -15,8 +15,19 @@ use accord::Value;
 use super::super::components::{context_menu, dialog};
 use super::super::dispatcher::keyboard::Walk;
 use super::super::dispatcher::{ShellTarget, overlay};
+use super::super::foundations::theme::{STYLES, THEMES};
 use super::super::palette;
 use super::super::{ActiveOverlay, HOTKEY_PAGES, PAGES, Pane, ShowcaseView};
+
+/// The name after `at` in `names`, the first when `at` is not one of them:
+/// what a key that cycles an axis asks for.
+fn cycle(names: &[&str], at: &str) -> String {
+    let next = names
+        .iter()
+        .position(|name| *name == at)
+        .map_or(0, |i| (i + 1) % names.len());
+    names[next].to_owned()
+}
 
 /// Non-character editing keys the platform shell forwards (winit-free so
 /// headless tests can drive them).
@@ -114,14 +125,17 @@ impl ShowcaseView {
         // path the menu, a screen reader and an agent take. A refused
         // request still counts as handled: the person aimed at the shell.
         match key {
+            // T moves the palette, S the style: the two axes the theme
+            // used to move together (the shell's `shell.theme` and
+            // `shell.style`).
             "t" | "T" => {
-                let next = match self.theme_name.as_str() {
-                    "core" => "hoff",
-                    "hoff" => "dark",
-                    "dark" => "light",
-                    _ => "core",
-                };
-                self.ask_shell(ShellTarget::Theme, "select", Some(Value::Text(next.into())));
+                let next = cycle(THEMES, &self.theme_name);
+                self.ask_shell(ShellTarget::Theme, "select", Some(Value::Text(next)));
+                true
+            }
+            "s" | "S" => {
+                let next = cycle(STYLES, &self.style_name);
+                self.ask_shell(ShellTarget::Style, "select", Some(Value::Text(next)));
                 true
             }
             d @ ("1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9") => {

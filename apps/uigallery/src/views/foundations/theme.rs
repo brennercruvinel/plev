@@ -33,13 +33,53 @@ pub const THEMES: &[&str] = &[
     "moonlight",
 ];
 
+/// The design languages the gallery can wear: each its own shape, type,
+/// spacing and recipes, drawn in the palette [`home`] names. `S` moves
+/// this axis; `T` moves the palette, and never the style.
+pub const STYLES: &[&str] = &["core", "hoff", "plev"];
+
+/// The palette a style was drawn in.
+pub fn home(style: &str) -> &'static str {
+    match style {
+        "hoff" => "hoff",
+        "plev" => "dark",
+        _ => "core",
+    }
+}
+
+/// The style as it was drawn, its own palette included.
+pub fn style_theme(style: &str) -> Option<Theme> {
+    Theme::named(home(style))
+}
+
+/// The styles' own palettes: the theme each was drawn as, before the two
+/// axes were separated. `None` for a pairing a style never wore.
+fn drawn(style: &str, palette: &str) -> Option<Theme> {
+    match (style, palette) {
+        ("plev", "dark" | "plev") => Some(Theme::dark()),
+        ("plev", "light") => Some(Theme::light()),
+        ("hoff", "hoff") => Some(Theme::hoff()),
+        ("hoff", "hoff-light") => Some(Theme::hoff_light()),
+        ("core", "core") => Some(Theme::hoff_core()),
+        _ => None,
+    }
+}
+
+/// `style` wearing `palette`: the two axes the keys move, separately.
+///
+/// A style in its own palette is the theme it was drawn as, not a recolor
+/// of it: the `core` kit writes its own buttons and the light theme holds
+/// its fields' edges, both of which deriving again would lose.
+pub fn compose(style: &str, palette: &str) -> Option<Theme> {
+    if let Some(theme) = drawn(style, palette) {
+        return Some(theme);
+    }
+    style_theme(style)?.recolor(palette)
+}
+
 /// Resolve a showcase theme name to a `Theme`.
 pub fn resolve(name: &str) -> Option<Theme> {
-    match name {
-        "dark" => Some(Theme::dark()),
-        "light" => Some(Theme::light()),
-        other => Theme::named(other),
-    }
+    Theme::named(name)
 }
 
 /// Swatches to a row at full width (`w-[calc(20%-1rem)]`).

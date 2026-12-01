@@ -118,7 +118,10 @@ pub struct ShowcaseView {
     pub height: f32,
     pub scale_factor: f32,
     pub theme: Theme,
+    /// The palette the theme wears (`T`, `shell.theme`).
     pub theme_name: String,
+    /// The design language the palette is laid over (`S`, `shell.style`).
+    pub style_name: String,
     /// The person's preferences (ADR 0086): `theme` is the named theme
     /// adapted to them.
     prefs: Prefs,
@@ -212,6 +215,7 @@ impl ShowcaseView {
             panes: pages::panes::Panes::new(&theme),
             theme,
             theme_name: "core".to_string(),
+            style_name: "core".to_string(),
             prefs: Prefs::default(),
             page: 0,
             page_scroll: (0..PAGES.len()).map(|_| ScrollState::new()).collect(),
@@ -393,14 +397,34 @@ impl ShowcaseView {
         scroll.set_content(height);
     }
 
-    fn set_theme(&mut self, name: &str) {
-        if let Some(theme) = foundations::theme::resolve(name).map(|t| t.adapted(&self.prefs)) {
-            self.panes.editor.set_theme(&theme);
-            self.panes.git.set_theme(&theme);
-            self.nav.set_theme(&theme);
-            self.theme = theme;
-            self.theme_name = name.to_string();
-        }
+    /// The palette applied to the style the view wears (`T`, the theme
+    /// page, the menu, `shell.theme`): the style stays.
+    fn set_palette(&mut self, name: &str) {
+        let Some(theme) = foundations::theme::compose(&self.style_name, name) else {
+            return;
+        };
+        self.adopt_theme(theme);
+        self.theme_name = name.to_string();
+    }
+
+    /// The style applied to the palette the view wears (`S`): the palette
+    /// stays.
+    fn set_style(&mut self, style: &str) {
+        let Some(theme) = foundations::theme::compose(style, &self.theme_name) else {
+            return;
+        };
+        self.adopt_theme(theme);
+        self.style_name = style.to_string();
+    }
+
+    /// The theme the pages, the editor, the git view and the sidebar
+    /// draw with, adapted to the person's preferences.
+    fn adopt_theme(&mut self, theme: Theme) {
+        let theme = theme.adapted(&self.prefs);
+        self.panes.editor.set_theme(&theme);
+        self.panes.git.set_theme(&theme);
+        self.nav.set_theme(&theme);
+        self.theme = theme;
     }
 
     /// The theme adapted again when the system's contrast changed since
@@ -410,9 +434,22 @@ impl ShowcaseView {
         self.set_prefs(self.prefs.with_contrast(contrast));
     }
 
-    /// Apply a theme by name (launch argument / snapshot tooling).
+    /// Apply a whole theme by name (launch argument / snapshot tooling):
+    /// a style's own name brings that style as it was drawn, a palette
+    /// alone the plev base wearing it, which is how every name has always
+    /// looked. Unknown names leave the view as it is.
     pub fn apply_theme(&mut self, name: &str) {
-        self.set_theme(name);
+        let style = match name {
+            "core" => "core",
+            "hoff" | "hoff-light" => "hoff",
+            _ => "plev",
+        };
+        let Some(theme) = foundations::theme::compose(style, name) else {
+            return;
+        };
+        self.adopt_theme(theme);
+        self.style_name = style.to_string();
+        self.theme_name = name.to_string();
     }
 
     /// The person's preferences (the system's text size, a launch
@@ -420,8 +457,10 @@ impl ShowcaseView {
     pub fn set_prefs(&mut self, prefs: Prefs) {
         if prefs != self.prefs {
             self.prefs = prefs;
-            let name = self.theme_name.clone();
-            self.set_theme(&name);
+            let (style, palette) = (self.style_name.clone(), self.theme_name.clone());
+            if let Some(theme) = foundations::theme::compose(&style, &palette) {
+                self.adopt_theme(theme);
+            }
         }
     }
 

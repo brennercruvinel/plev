@@ -271,7 +271,7 @@ fn jump_to_page_matches_case_insensitively() {
 }
 
 #[test]
-fn digit_keys_select_pages_and_t_cycles_themes() {
+fn digit_keys_select_pages_and_t_cycles_the_palettes() {
     let mut view = ShowcaseView::new(1200.0, 800.0);
     assert!(view.handle_key("2"));
     assert_eq!(view.page_title(), PAGES[1].title);
@@ -282,14 +282,78 @@ fn digit_keys_select_pages_and_t_cycles_themes() {
     assert!(view.handle_key("1"));
     assert_eq!(view.page_title(), PAGES[0].title);
 
+    // T moves the palette alone: the style the view wears stays.
     assert!(view.handle_key("t"));
     assert_eq!(view.theme_name, "hoff");
+    assert_eq!(view.style_name, "core", "T is the palette's");
     assert!(view.handle_key("t"));
     assert_eq!(view.theme_name, "dark");
     assert!(view.handle_key("t"));
     assert_eq!(view.theme_name, "light");
     assert!(view.handle_key("t"));
+    assert_eq!(view.theme_name, "catppuccin", "past the four, the rest");
+    assert_eq!(view.style_name, "core", "still the style it wore");
+}
+
+#[test]
+fn s_cycles_the_styles_and_leaves_the_palette_alone() {
+    let mut view = ShowcaseView::new(1200.0, 800.0);
+    let core = view.theme.clone();
+    assert_eq!(view.style_name, "core");
+
+    // S moves the design language: shape and type change, the colors stay
+    // the palette's.
+    assert!(view.handle_key("s"));
+    assert_eq!(view.style_name, "hoff");
+    assert_eq!(view.theme_name, "core", "S is the style's");
+    assert_eq!(view.theme.colors.bg, core.colors.bg, "the palette was kept");
+    assert_ne!(
+        view.theme.shape.dropdown, core.shape.dropdown,
+        "the style moved"
+    );
+    assert!(view.handle_key("s"));
+    assert_eq!(view.style_name, "plev");
+    assert!(view.handle_key("s"));
+    assert_eq!(view.style_name, "core");
     assert_eq!(view.theme_name, "core");
+
+    // the two axes compose: a style keeps its shape under another palette.
+    assert!(view.handle_key("s"));
+    let hoff = view.theme.clone();
+    assert_eq!(view.theme_name, "core");
+    view.apply_theme("catppuccin");
+    assert_eq!(view.style_name, "plev", "a palette alone is the plev base");
+    assert_eq!(view.theme_name, "catppuccin");
+    view.apply_theme("hoff");
+    assert_eq!(view.theme.shape.dropdown, hoff.shape.dropdown);
+    assert!(view.handle_key("t"));
+    assert_eq!(view.theme_name, "dark", "past hoff, the next palette");
+    assert_eq!(view.style_name, "hoff", "T never moves the style");
+}
+
+#[test]
+fn a_style_in_its_own_palette_is_the_theme_it_was_drawn_as() {
+    use super::foundations::theme::compose;
+    for (style, palette) in [
+        ("core", "core"),
+        ("hoff", "hoff"),
+        ("hoff", "hoff-light"),
+        ("plev", "dark"),
+        ("plev", "light"),
+    ] {
+        let composed = compose(style, palette).expect("a theme");
+        let drawn = Theme::named(palette).expect("the theme it was drawn as");
+        assert_eq!(composed.colors.bg, drawn.colors.bg, "{style}/{palette}");
+        assert_eq!(composed.glass.edge, drawn.glass.edge, "{style}/{palette}");
+        assert_eq!(
+            composed.form.input.rest.border, drawn.form.input.rest.border,
+            "{style}/{palette}: the field's edge"
+        );
+        assert_eq!(
+            composed.shape.dropdown, drawn.shape.dropdown,
+            "{style}/{palette}: the style"
+        );
+    }
 }
 
 #[test]

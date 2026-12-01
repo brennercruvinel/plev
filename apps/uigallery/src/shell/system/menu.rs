@@ -33,6 +33,7 @@ use crate::views::ShowcaseView;
 /// The shell's capabilities by their ids, as the projection names them
 /// (`view::dispatch::shell`).
 const THEME: &str = "shell.theme";
+const STYLE: &str = "shell.style";
 const PAGE: &str = "shell.page";
 const DETACH: &str = "shell.detach";
 const PRINT: &str = "shell.print";
@@ -145,9 +146,9 @@ fn app_menu() -> Submenu {
         .predefined(Predefined::Quit)
 }
 
-/// The shell's capabilities: the theme and the page as submenus of
-/// options, the page in a window of its own as a check item, the page
-/// on paper with its keys (disabled without a destination), the
+/// The shell's capabilities: the palette, the style and the page as
+/// submenus of options, the page in a window of its own as a check item,
+/// the page on paper with its keys (disabled without a destination), the
 /// recording's save with its keys while the session is recorded. The
 /// tray's menu carries the same entries (`tray.rs`).
 pub(super) fn view_menu(gallery: &Snapshot) -> Submenu {
@@ -155,6 +156,10 @@ pub(super) fn view_menu(gallery: &Snapshot) -> Submenu {
     if let Ok(theme) = SemId::parse(THEME) {
         let options = MenuItem::options(gallery, &theme, "select");
         menu = menu.submenu(Submenu::new("theme").items(options));
+    }
+    if let Ok(style) = SemId::parse(STYLE) {
+        let options = MenuItem::options(gallery, &style, "select");
+        menu = menu.submenu(Submenu::new("style").items(options));
     }
     if let Ok(page) = SemId::parse(PAGE) {
         let options = MenuItem::options(gallery, &page, "select");
@@ -367,8 +372,9 @@ mod tests {
         let bar = shown(&fake);
         assert_eq!(labels(&bar), ["plev", "view", "Todo"]);
         assert_eq!(checked_in(&bar, "theme"), ["core"]);
+        assert_eq!(checked_in(&bar, "style"), ["core"]);
         assert_eq!(checked_in(&bar, "go to"), ["Todo"]);
-        let Entry::Submenu(go) = &bar.menus[1].entries[1] else {
+        let Entry::Submenu(go) = &bar.menus[1].entries[2] else {
             panic!("the go to submenu");
         };
         assert_eq!(go.items_deep().count(), PAGES.len());

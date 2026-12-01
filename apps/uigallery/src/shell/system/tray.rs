@@ -213,8 +213,9 @@ mod tests {
         assert_eq!(tray.on_click.as_ref(), Some(&show.clicked()));
         assert!(matches!(tray.menu.entries[1], Entry::Separator));
         assert_eq!(checked_in(&tray, "theme"), ["core"]);
+        assert_eq!(checked_in(&tray, "style"), ["core"]);
         assert_eq!(checked_in(&tray, "go to"), ["Todo"]);
-        let Entry::Submenu(go) = &tray.menu.entries[3] else {
+        let Entry::Submenu(go) = &tray.menu.entries[4] else {
             panic!("the go to submenu");
         };
         assert_eq!(go.items_deep().count(), PAGES.len());
